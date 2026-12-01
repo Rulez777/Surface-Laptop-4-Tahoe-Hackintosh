@@ -45,6 +45,8 @@ FILES=(
  "packages/SL4-Reference-20261125-beta.zip",
  "packages/SL4-WhateverXe-0.8.6-Heap-Power-beta.zip",
  "scripts/install_wex086_power.py",
+ "scripts/install_wex087.py",
+ "docs/WHATEVERXE-087.md",
  "docs/WHATEVERXE-086-POWER.md",
  "scripts/install_reference_20261125.py",
  "docs/REFERENCE-20261125.md",
@@ -117,7 +119,7 @@ def build(out):
         raise RuntimeError("Surface input/sleep-wake driver ZIP SHA-256 changed")
     if sha(files["packages/SL4-Reference-20261125-beta.zip"])!="c5c9674b9e138d9493c9dcef18f73d58d9ad06e9586364cd66eee6460267e8c1":raise RuntimeError("Reference archive mismatch")
     if sha(files["packages/SL4-WhateverXe-0.8.6-Heap-Power-beta.zip"])!="b684905777c8689f120313ffcd8dbec5bd8ab57b83a476cf99cce46bf3704b74":raise RuntimeError("0.8.6 power archive mismatch")
-    manifest={"wex086_power_opt_in_included":True,"wex086_power_default":False,"format":1,"reference_20261125_opt_in_included":True,"distribution":"Windows-first Tahoe installation toolkit",
+    manifest={"wex087_official_pair_opt_in_included":True,"wex086_power_opt_in_included":True,"wex086_power_default":False,"format":1,"reference_20261125_opt_in_included":True,"distribution":"Windows-first Tahoe installation toolkit",
               "private_efi_included":False,"installer_image_included":False,
               "intel_rcs_payload_included":True,"rcs_trial_enabled_by_default":False,
               "surface_input_sleepwake_profile_included":True,

@@ -158,7 +158,9 @@ repair_existing() {
     esp="$(python3 "$base/find_internal_esp.py")"
     print "Ensuring the pinned SL4 input + lid-wake profile in the INTERNAL EFI..."
     install_sleepwake_internal "$esp"
-    sudo python3 "$base/install_hdrp_swsb_macos.py" check
+    if ! graphics046_installed; then
+        sudo python3 "$base/install_hdrp_swsb_macos.py" check
+    fi
     if rcs_trial_ready; then
         print "An existing RCS trial is already active; leaving its boot arguments and driver untouched."
         print "WARNING: this remains a beta trial; Loaded/Ready is not proof of long-term stability."
@@ -166,7 +168,9 @@ repair_existing() {
         print "RCS single-port/native-queue trial hooks are disabled in the default profile."
         print "The pinned RCS payload remains available for deliberate opt-in; no experimental flags are added."
     fi
-    sudo python3 "$base/install_hdrp_swsb_macos.py" apply
+    if ! graphics046_installed; then
+        sudo python3 "$base/install_hdrp_swsb_macos.py" apply
+    fi
     install_audio
     print "ONE-CLICK REPAIR READY. Existing graphics and power settings are preserved."
 }
@@ -237,10 +241,24 @@ inspect_automatic_action() {
     fi
     print "INSPECTION_ONLY: no EFI, power policy, audio or app changes."
 }
+graphics046_installed() {
+    /usr/sbin/pkgutil --pkg-info org.b00t0x.WhateverXe.Tahoe 2>/dev/null | /usr/bin/grep -q "^version: 0\.4\.6$"
+}
+require_legacy_graphics() {
+    if graphics046_installed; then
+        print -u2 "Do not mix legacy graphics/power profiles with Graphics 0.4.6. Use option 15 for paired rollback."
+        return 17
+    fi
+}
+wex087_profile() {
+    sudo python3 "$base/install_wex087.py" "$1" --assets "$base" --ocvalidate "$base/ocvalidate"
+}
 reference_profile() {
+    require_legacy_graphics
     sudo python3 "$base/install_reference_20261125.py" "$1" --bundle "$base/SL4-Reference-20261125-beta.zip" --ocvalidate "$base/ocvalidate"
 }
 wex086_profile() {
+    require_legacy_graphics
     sudo python3 "$base/install_wex086_power.py" "$1" --profile "${2:-stock}" --bundle "$base/SL4-WhateverXe-0.8.6-Heap-Power-beta.zip" --ocvalidate "$base/ocvalidate"
 }
 show_advanced_menu() {
@@ -254,6 +272,8 @@ show_advanced_menu() {
     print "  11) WhateverXe 0.8.6 PL15, CPU/GPU 4/28 (beta)"
     print "  12) WhateverXe 0.8.6 PL30, CPU/GPU 4/28 (beta)"
     print "  13) Roll back WhateverXe 0.8.6 profile"
+    print "  14) Official WhateverXe 0.8.7 + Graphics 0.4.6 (beta)"
+    print "  15) Roll back the official paired graphics upgrade"
     print "  7) Read-only RCS GPU reset audit (no EFI or driver changes)"
     print "  0) Exit"
     read "choice?Choose: "
@@ -275,6 +295,8 @@ show_advanced_menu() {
         11) wex086_profile apply pl15 ;;
         12) wex086_profile apply pl30 ;;
         13) wex086_profile rollback ;;
+        14) wex087_profile apply ;;
+        15) wex087_profile rollback ;;
         7) python3 "$base/audit_rcs_gpu_resets_macos.py" --since-hours 24 ;;
         0) exit 0 ;;
         *) print -u2 "Unknown option"; exit 4 ;;
@@ -289,11 +311,14 @@ case "${1:---auto}" in
     --reference-20261125) reference_profile apply ;;
     --reference-check) reference_profile check ;;
     --reference-rollback) reference_profile rollback ;;
+    --wex087) wex087_profile apply ;;
+    --wex087-check) wex087_profile check ;;
+    --wex087-rollback) wex087_profile rollback ;;
     --wex086-stock) wex086_profile apply stock ;;
     --wex086-pl15) wex086_profile apply pl15 ;;
     --wex086-pl30) wex086_profile apply pl30 ;;
     --wex086-rollback) wex086_profile rollback ;;
     --wex086-check) wex086_profile check "${2:-stock}" ;;
     --rcs-audit) python3 "$base/audit_rcs_gpu_resets_macos.py" --since-hours 24 ;;
-    *) print -u2 "Usage: QuickStart-Mac.command [--auto|--auto-first|--auto-repair|--menu|--rcs-audit|--reference-20261125|--reference-check|--reference-rollback|--wex086-stock|--wex086-pl15|--wex086-pl30|--wex086-rollback|--wex086-check]"; exit 3 ;;
+    *) print -u2 "Usage: QuickStart-Mac.command [--auto|--auto-first|--auto-repair|--menu|--rcs-audit|--reference-20261125|--reference-check|--reference-rollback|--wex086-stock|--wex086-pl15|--wex086-pl30|--wex086-rollback|--wex086-check|--wex087|--wex087-check|--wex087-rollback]"; exit 3 ;;
 esac

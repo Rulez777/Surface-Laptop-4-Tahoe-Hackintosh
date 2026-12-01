@@ -172,7 +172,7 @@ class AllInOneTests(unittest.TestCase):
                 elif url==windows.RELEASE_URL:
                     with zipfile.ZipFile(dest,"w") as archive:
                         archive.writestr("SL4-S0ix-DMC-0.2.0-beta/install.py",b"placeholder")
-                elif url in (windows.GRAPHICS_URL,windows.APOMAC_URL):
+                elif url in (windows.GRAPHICS_URL,windows.APOMAC_URL,windows.WEX087_URL,windows.GRAPHICS046_URL):
                     dest.write_bytes(b"dummy-download-fixture")
                 else:
                     raise AssertionError("Unexpected third-party URL: "+url)
@@ -181,7 +181,8 @@ class AllInOneTests(unittest.TestCase):
                 windows.repair_only(SimpleNamespace(out=target,cache=cache,fixture_mode=True))
             data=target/"SL4DATA"
             for filename in (windows.RCS_FILENAME,windows.DOLBY_FILENAME,
-                             windows.APOMAC_FILENAME,"enable_xe_macos.py",
+                             windows.APOMAC_FILENAME,windows.WEX087_FILENAME,windows.GRAPHICS046_FILENAME,
+                             "install_wex087.py","enable_xe_macos.py",
                              "find_internal_esp.py","install_dolby_macos.py",
                              "QuickStart-Mac.command","ocvalidate"):
                 self.assertTrue((data/filename).is_file(),filename)
@@ -191,6 +192,8 @@ class AllInOneTests(unittest.TestCase):
             self.assertEqual(manifest["mode"],"existing_tahoe_driver_repair")
             self.assertFalse(manifest["windows_disk_modified"])
             self.assertEqual(manifest["downloads"]["speaker_correction"],audio.AUDIO_SHA)
+            self.assertEqual(manifest["wex087_sha256"],windows.WEX087_SHA)
+            self.assertEqual(manifest["graphics046_sha256"],windows.GRAPHICS046_SHA)
 
     def test_reject_unexpected_installer_zip(self):
         with tempfile.TemporaryDirectory() as tmp:

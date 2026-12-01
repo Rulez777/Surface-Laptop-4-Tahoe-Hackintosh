@@ -1,3 +1,9 @@
+## v0.5.8 — official WhateverXe 0.8.7 / Graphics 0.4.6 (December 1, 2026)
+
+Windows preparation stages both SHA-256-pinned official upstream packages. After successful internal Metal boot, select option 14 in the macOS advanced menu to install the pair together, with verified local backups and option 15 rollback. The original first-install path remains unchanged; no new experimental driver patches or power policies are enabled.
+
+Reference Surface test: official 0.8.7 loaded, Graphics 0.4.6 receipts, Metal 2 and 1536 MB VRAM. Rainy Window HDRP ran 36 seconds without new Unity/Metal/shader errors in the observed log. User reports the Depth bug fixed; intermittent 22–42 FPS remains. Visual correctness, long-duration testing and fresh installation are not qualified. The new installer integration requires physical validation. See docs/WHATEVERXE-087.md.
+
 ## v0.5.6 HDRP beta
 
 Local Tiger Lake IGC SWSB bounds fix and matching adapter SHA-256 pins integrated into new installation and repair. Reference HDRP startup passed without new compiler errors. Visual correctness and fresh installation are not yet verified. No new GPU diagnostics or power changes. See docs/HDRP-SWSB-FIX.md.

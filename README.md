@@ -8,7 +8,7 @@
 
 **Start on Windows. You do not need macOS installed.**
 
-1. [**Download Quick Start for Windows**](https://github.com/Rulez777/Surface-Laptop-4-Tahoe-Hackintosh/releases/download/sl4-tahoe-v0.5.6-hdrp-beta/SL4-Tahoe-Windows-QuickStart-v0.5.6-hdrp-beta.zip) and click **Extract All**.
+1. [**Download Quick Start for Windows**](https://github.com/Rulez777/Surface-Laptop-4-Tahoe-Hackintosh/releases) and click **Extract All**.
 2. Open the extracted folder and double-click **`QuickStart.cmd`**.
 3. The automatic assistant builds OpenCore, downloads Apple Recovery and all verified drivers, then detects the eligible **USB drive**; erasing it still requires confirmation.
 4. On the Surface, disable **Secure Boot** in UEFI (keep your Windows BitLocker recovery key), plug in the USB, hold **Volume Down**, press **Power**. At the **OpenCore boot menu**, use the arrow keys and **Enter** to select **macOS Base System (External)** (sometimes shown as **Recovery**). This is Apple's Recovery installer, **not** Windows Boot Manager or your existing macOS volume. New USBs show Recovery immediately, with 15 seconds to choose; on an older USB press **Space** to reveal hidden auxiliary entries.
@@ -25,6 +25,10 @@ If Tahoe is already installed, open **QuickStart-Advanced.cmd** and select **2 â
 ### Different version or hardware
 
 Open **QuickStart-Advanced.cmd** and select **3 â€” Advanced / Experiments** to choose a different Apple Recovery version or board identity. Hardware profiles are selected from detected devices where available; unknown configurations are not silently treated as the SL4 i7 profile. Keep a separate recovery copy when experimenting.
+
+## December 1 graphics update (beta)
+
+After a successful internal Metal boot on the validated i7-1185G7 / 9A49 rev 1 / Tahoe 26.7.1 profile, run `QuickStart-Mac.command --menu` and choose **14** to install the official WhateverXe 0.8.7 and Graphics 0.4.6 together. The Windows wizard stages both pinned upstream packages. See [validation and rollback](docs/WHATEVERXE-087.md). The first-install fallback remains unchanged. Do not mix the legacy power profiles with 0.4.6.
 
 ## WhateverXe 0.8.6 + Heap Depth / power profiles (beta)
 

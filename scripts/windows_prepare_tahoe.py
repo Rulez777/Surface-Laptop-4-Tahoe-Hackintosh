@@ -34,6 +34,12 @@ RELEASE_SHA="dd793ab5ce18079ae75484daae8a37766ccd466b181f40df79df74bdf34f30dd"
 RCS_URL="https://raw.githubusercontent.com/Rulez777/Surface-Laptop-4-Tahoe-Hackintosh/graphics-fixes-v017/packages/SL4-Graphics-Performance-0.1.7-beta.zip"
 RCS_SHA="bdbb6aad67ebcfc2185281c5ea8dca267cdd6e3c2aad3371bd701e3b5417880d"
 RCS_FILENAME="SL4-Graphics-Performance-0.1.7-beta.zip"
+WEX087_FILENAME="WhateverXe-0.8.7-RELEASE.zip"
+WEX087_SHA="0d4de812b16fd5cce661383a40db1c064d31fcd612858a04536bd29d9d3773b9"
+GRAPHICS046_FILENAME="WhateverXe-Graphics-0.4.6.pkg"
+GRAPHICS046_SHA="70d5045937c3d34dabf6c5b7faf001bec904f6c64b6c1d4d0d350bea62200933"
+WEX087_URL="https://github.com/b00t0x/WhateverXe/releases/download/0.8.7/"+WEX087_FILENAME
+GRAPHICS046_URL="https://github.com/b00t0x/WhateverXe-Graphics/releases/download/v0.4.6/"+GRAPHICS046_FILENAME
 WEX086_FILENAME="SL4-WhateverXe-0.8.6-Heap-Power-beta.zip"
 WEX086_SHA="b684905777c8689f120313ffcd8dbec5bd8ab57b83a476cf99cce46bf3704b74"
 REFERENCE_FILENAME="SL4-Reference-20261125-beta.zip"
@@ -163,6 +169,8 @@ def prepare(args):
     oc=fetch(OC_URL,cache/"OpenCore-1.0.8-RELEASE.zip",OC_SHA)
     require(zipfile.is_zipfile(oc),"Official OpenCore ZIP not valid")
     graphics=fetch(GRAPHICS_URL,cache/"WhateverXe-Graphics-0.4.4.pkg",GRAPHICS_SHA)
+    wex087=fetch(WEX087_URL,cache/WEX087_FILENAME,WEX087_SHA)
+    graphics046=fetch(GRAPHICS046_URL,cache/GRAPHICS046_FILENAME,GRAPHICS046_SHA)
     input_pack=ROOT/"packages/SL4-TGL-Input-SleepWake-v2-beta.zip"
     require(input_pack.is_file() and sha(input_pack)==INPUT_SHA,
             "Working Surface keyboard/trackpad package missing or differs")
@@ -221,6 +229,9 @@ def prepare(args):
         require(wex086.is_file() and sha(wex086)==WEX086_SHA,"0.8.6 power package mismatch")
         shutil.copy2(wex086,data/WEX086_FILENAME)
         shutil.copy2(ROOT/"scripts/install_wex086_power.py",data/"install_wex086_power.py")
+        shutil.copy2(wex087,data/WEX087_FILENAME)
+        shutil.copy2(graphics046,data/GRAPHICS046_FILENAME)
+        shutil.copy2(ROOT/"scripts/install_wex087.py",data/"install_wex087.py")
         shutil.copy2(apomac,data/APOMAC_FILENAME)
         shutil.copy2(dolby,data/DOLBY_FILENAME)
         shutil.copy2(ROOT/"scripts/install_dolby_macos.py",data/"install_dolby_macos.py")
@@ -275,6 +286,8 @@ def prepare(args):
             "lid_wake_gpe_physically_verified":False,
             "sam_keyboard_trackpad_wake_physically_verified":False,
             "wex086_power_sha256":WEX086_SHA,
+            "wex087_sha256":WEX087_SHA,
+            "graphics046_sha256":GRAPHICS046_SHA,
             "wex086_power_default":False,
             "rcs_trial_enabled_by_default":False,
             "graphics_installer_sha256":GRAPHICS_SHA}
@@ -302,6 +315,8 @@ def repair_only(args):
     cache.mkdir(parents=True,exist_ok=True)
     oc=fetch(OC_URL,cache/"OpenCore-1.0.8-RELEASE.zip",OC_SHA)
     graphics=fetch(GRAPHICS_URL,cache/"WhateverXe-Graphics-0.4.4.pkg",GRAPHICS_SHA)
+    wex087=fetch(WEX087_URL,cache/WEX087_FILENAME,WEX087_SHA)
+    graphics046=fetch(GRAPHICS046_URL,cache/GRAPHICS046_FILENAME,GRAPHICS046_SHA)
     drivers=fetch(RELEASE_URL,cache/"SL4-S0ix-DMC-0.2.0-beta.zip",RELEASE_SHA)
     rcs=checked_rcs_addon(ROOT/"packages"/RCS_FILENAME)
     apomac=fetch(APOMAC_URL,cache/APOMAC_FILENAME,APOMAC_SHA)
@@ -325,6 +340,9 @@ def repair_only(args):
         require(wex086.is_file() and sha(wex086)==WEX086_SHA,"0.8.6 power package mismatch")
         shutil.copy2(wex086,out/WEX086_FILENAME)
         shutil.copy2(ROOT/"scripts/install_wex086_power.py",out/"install_wex086_power.py")
+        shutil.copy2(wex087,out/WEX087_FILENAME)
+        shutil.copy2(graphics046,out/GRAPHICS046_FILENAME)
+        shutil.copy2(ROOT/"scripts/install_wex087.py",out/"install_wex087.py")
         shutil.copy2(apomac,out/APOMAC_FILENAME)
         shutil.copy2(dolby,out/DOLBY_FILENAME)
         files=("QuickStart-Mac.command","enable_xe_macos.py","find_internal_esp.py",
@@ -351,6 +369,8 @@ def repair_only(args):
                   "lid_wake_gpe_physically_verified":False,
                   "sam_keyboard_trackpad_wake_physically_verified":False,
                   "wex086_power_sha256":WEX086_SHA,
+            "wex087_sha256":WEX087_SHA,
+            "graphics046_sha256":GRAPHICS046_SHA,
             "wex086_power_default":False,
             "rcs_trial_enabled_by_default":False,
                   "requires_mac_host_validation":True}
