@@ -171,6 +171,8 @@ function Assert-Stage([string]$folder) {
                       'com.apple.recovery.boot','SL4DATA\SL4-S0ix-DMC-0.2.0-beta.zip',
                       'SL4DATA\SL4-TGL-Input-SleepWake-v2-beta.zip',
                       'SL4DATA\SL4-Graphics-Performance-0.1.7-beta.zip',
+                      'SL4DATA\SL4-WhateverXe-0.8.6-Heap-Power-beta.zip',
+                      'SL4DATA\install_wex086_power.py',
                       'SL4DATA\SL4-Dolby-APOMac-Profiles-20261123.zip',
                       'SL4DATA\APOMac-0.1.0.dmg',
                       'SL4DATA\install_dolby_macos.py','SL4DATA\install_compute_hint_macos.py','SL4DATA\install_hdrp_swsb_macos.py')) {
@@ -184,6 +186,7 @@ function Assert-Stage([string]$folder) {
   }
   foreach ($artifact in @(@('SL4DATA\SL4-TGL-Input-SleepWake-v2-beta.zip',$manifest.input_kexts_sha256),
                              @('SL4DATA\SL4-Graphics-Performance-0.1.7-beta.zip',$manifest.rcs_stability_sha256),
+                             @('SL4DATA\SL4-WhateverXe-0.8.6-Heap-Power-beta.zip',$manifest.wex086_power_sha256),
                              @('SL4DATA\SL4-Dolby-APOMac-Profiles-20261123.zip',$manifest.speaker_correction_sha256),
                              @('SL4DATA\APOMac-0.1.0.dmg',$manifest.apomac_dmg_sha256))) {
     $f=Join-Path $abs $artifact[0]
@@ -256,6 +259,8 @@ function Write-USB([string]$folder,[int]$number) {
       -not (Test-Path -LiteralPath (Join-Path $dataLetter 'SL4-TGL-Input-SleepWake-v2-beta.zip')) -or
       -not (Test-Path -LiteralPath (Join-Path $dataLetter 'install_sl4_sleepwake_macos.py')) -or
       -not (Test-Path -LiteralPath (Join-Path $dataLetter 'SL4-Graphics-Performance-0.1.7-beta.zip')) -or
+      -not (Test-Path -LiteralPath (Join-Path $dataLetter 'SL4-WhateverXe-0.8.6-Heap-Power-beta.zip')) -or
+      -not (Test-Path -LiteralPath (Join-Path $dataLetter 'install_wex086_power.py')) -or
       -not (Test-Path -LiteralPath (Join-Path $dataLetter 'SL4-Dolby-APOMac-Profiles-20261123.zip')) -or
       -not (Test-Path -LiteralPath (Join-Path $dataLetter 'APOMac-0.1.0.dmg'))) {
     throw 'Postinstall data not copied'

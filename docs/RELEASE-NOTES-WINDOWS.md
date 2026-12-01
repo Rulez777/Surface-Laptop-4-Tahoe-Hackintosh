@@ -103,3 +103,7 @@ Already running Tahoe? Open **QuickStart-Advanced.cmd** and choose **2** for rep
 - On 2026-11-23, the user confirmed a real USB OpenCore boot into Apple macOS Recovery on the Surface Laptop 4 Intel, prepared entirely from Windows Quick Start. The previous v0.3.1 installer had hidden Recovery as an auxiliary picker entry; it was manually revealed for the successful boot. This does **not** certify a clean macOS installation or a newly rebuilt v0.3.2 USB boot.
 - New installer EFI explicitly sets `Misc/Boot/HideAuxiliary=false`, `ShowPicker=true`, `Timeout=15`, without changing the quiet picker policy for existing installed-system EFI configurations.
 - Added an automated regression test for quiet and verbose installer profiles, and updated the Windows CLI, README and Russian step-by-step guide with the exact entry to boot. Older USBs can expose hidden Recovery by pressing **Space** in OpenCore.
+
+## v0.5.7 WhateverXe 0.8.6 power beta
+
+Adds an optional postinstall WhateverXe 0.8.6 + Heap Depth Fix profile with stock firmware power, PL1/PL2 15/15 W or 30/30 W, and CPU/GPU balance weights 4/28 for the two power modes. Windows USB and repair staging include the pinned archive and guarded macOS installer; original initial-boot path remains unchanged. Includes profile switching on reboot and rollback. New binary and PL30 hardware behavior remain unverified; no performance or thermal guarantee. See `docs/WHATEVERXE-086-POWER.md`.

@@ -240,6 +240,9 @@ inspect_automatic_action() {
 reference_profile() {
     sudo python3 "$base/install_reference_20261125.py" "$1" --bundle "$base/SL4-Reference-20261125-beta.zip" --ocvalidate "$base/ocvalidate"
 }
+wex086_profile() {
+    sudo python3 "$base/install_wex086_power.py" "$1" --profile "${2:-stock}" --bundle "$base/SL4-WhateverXe-0.8.6-Heap-Power-beta.zip" --ocvalidate "$base/ocvalidate"
+}
 show_advanced_menu() {
     print "Surface Laptop 4 Intel — advanced macOS setup"
     print "  1) First Tahoe installation"
@@ -247,6 +250,10 @@ show_advanced_menu() {
     print "  3) Read-only audio and brightness inspection"
     print "  8) Opt in: Nov 25 reference graphics + AC GPU priority beta"
     print "  9) Roll back Nov 25 reference beta"
+    print "  10) WhateverXe 0.8.6 + Heap Depth (firmware power policy)"
+    print "  11) WhateverXe 0.8.6 PL15, CPU/GPU 4/28 (beta)"
+    print "  12) WhateverXe 0.8.6 PL30, CPU/GPU 4/28 (beta)"
+    print "  13) Roll back WhateverXe 0.8.6 profile"
     print "  7) Read-only RCS GPU reset audit (no EFI or driver changes)"
     print "  0) Exit"
     read "choice?Choose: "
@@ -264,6 +271,10 @@ show_advanced_menu() {
             ;;
         8) reference_profile apply ;;
         9) reference_profile rollback ;;
+        10) wex086_profile apply stock ;;
+        11) wex086_profile apply pl15 ;;
+        12) wex086_profile apply pl30 ;;
+        13) wex086_profile rollback ;;
         7) python3 "$base/audit_rcs_gpu_resets_macos.py" --since-hours 24 ;;
         0) exit 0 ;;
         *) print -u2 "Unknown option"; exit 4 ;;
@@ -278,6 +289,11 @@ case "${1:---auto}" in
     --reference-20261125) reference_profile apply ;;
     --reference-check) reference_profile check ;;
     --reference-rollback) reference_profile rollback ;;
+    --wex086-stock) wex086_profile apply stock ;;
+    --wex086-pl15) wex086_profile apply pl15 ;;
+    --wex086-pl30) wex086_profile apply pl30 ;;
+    --wex086-rollback) wex086_profile rollback ;;
+    --wex086-check) wex086_profile check "${2:-stock}" ;;
     --rcs-audit) python3 "$base/audit_rcs_gpu_resets_macos.py" --since-hours 24 ;;
-    *) print -u2 "Usage: QuickStart-Mac.command [--auto|--auto-first|--auto-repair|--menu|--rcs-audit|--reference-20261125|--reference-check|--reference-rollback]"; exit 3 ;;
+    *) print -u2 "Usage: QuickStart-Mac.command [--auto|--auto-first|--auto-repair|--menu|--rcs-audit|--reference-20261125|--reference-check|--reference-rollback|--wex086-stock|--wex086-pl15|--wex086-pl30|--wex086-rollback|--wex086-check]"; exit 3 ;;
 esac

@@ -26,6 +26,10 @@ If Tahoe is already installed, open **QuickStart-Advanced.cmd** and select **2 â
 
 Open **QuickStart-Advanced.cmd** and select **3 â€” Advanced / Experiments** to choose a different Apple Recovery version or board identity. Hardware profiles are selected from detected devices where available; unknown configurations are not silently treated as the SL4 i7 profile. Keep a separate recovery copy when experimenting.
 
+## WhateverXe 0.8.6 + Heap Depth / power profiles (beta)
+
+The All-in-One includes an optional, separately selectable 0.8.6 graphics update for the tested i7-1185G7 / 9A49 rev 1 / Tahoe 26.7.1 platform. After a successful accelerated internal boot, run `QuickStart-Mac.command --menu` and select firmware power, PL15 or PL30. Both power trials request CPU/GPU balance 4/28. See [installation, limits, verification and rollback](docs/WHATEVERXE-086-POWER.md). Power changes are opt-in and require a reboot; the original first-install profile is unchanged.
+
 ## Hardware
 
 | Device or feature | Surface Laptop 4 Intel |
