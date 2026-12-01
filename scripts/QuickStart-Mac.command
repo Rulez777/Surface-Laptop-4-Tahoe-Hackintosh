@@ -250,6 +250,9 @@ require_legacy_graphics() {
         return 17
     fi
 }
+edp60_profile() {
+    sudo python3 "$base/install_edp60_macos.py" "$1" --bundle "$base/SL4-WhateverXe-0.8.7-eDP60-beta.zip" --ocvalidate "$base/ocvalidate"
+}
 wex087_profile() {
     sudo python3 "$base/install_wex087.py" "$1" --assets "$base" --ocvalidate "$base/ocvalidate"
 }
@@ -274,6 +277,8 @@ show_advanced_menu() {
     print "  13) Roll back WhateverXe 0.8.6 profile"
     print "  14) Official WhateverXe 0.8.7 + Graphics 0.4.6 (beta)"
     print "  15) Roll back the official paired graphics upgrade"
+    print "  16) Opt in: internal eDP 48-to-60 Hz fix (0.8.7/0.4.6 beta)"
+    print "  17) Roll back the eDP 60 Hz fix"
     print "  7) Read-only RCS GPU reset audit (no EFI or driver changes)"
     print "  0) Exit"
     read "choice?Choose: "
@@ -297,6 +302,8 @@ show_advanced_menu() {
         13) wex086_profile rollback ;;
         14) wex087_profile apply ;;
         15) wex087_profile rollback ;;
+        16) edp60_profile apply ;;
+        17) edp60_profile rollback ;;
         7) python3 "$base/audit_rcs_gpu_resets_macos.py" --since-hours 24 ;;
         0) exit 0 ;;
         *) print -u2 "Unknown option"; exit 4 ;;
@@ -311,6 +318,9 @@ case "${1:---auto}" in
     --reference-20261125) reference_profile apply ;;
     --reference-check) reference_profile check ;;
     --reference-rollback) reference_profile rollback ;;
+    --edp60) edp60_profile apply ;;
+    --edp60-check) edp60_profile check ;;
+    --edp60-rollback) edp60_profile rollback ;;
     --wex087) wex087_profile apply ;;
     --wex087-check) wex087_profile check ;;
     --wex087-rollback) wex087_profile rollback ;;
@@ -320,5 +330,5 @@ case "${1:---auto}" in
     --wex086-rollback) wex086_profile rollback ;;
     --wex086-check) wex086_profile check "${2:-stock}" ;;
     --rcs-audit) python3 "$base/audit_rcs_gpu_resets_macos.py" --since-hours 24 ;;
-    *) print -u2 "Usage: QuickStart-Mac.command [--auto|--auto-first|--auto-repair|--menu|--rcs-audit|--reference-20261125|--reference-check|--reference-rollback|--wex086-stock|--wex086-pl15|--wex086-pl30|--wex086-rollback|--wex086-check|--wex087|--wex087-check|--wex087-rollback]"; exit 3 ;;
+    *) print -u2 "Usage: QuickStart-Mac.command [--auto|--auto-first|--auto-repair|--menu|--rcs-audit|--reference-20261125|--reference-check|--reference-rollback|--wex086-stock|--wex086-pl15|--wex086-pl30|--wex086-rollback|--wex086-check|--wex087|--wex087-check|--wex087-rollback|--edp60|--edp60-check|--edp60-rollback]"; exit 3 ;;
 esac

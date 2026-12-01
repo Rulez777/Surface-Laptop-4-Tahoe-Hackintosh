@@ -1,3 +1,7 @@
+## v0.5.9 — eDP 60 Hz milestone (December 1, 2026)
+
+F03.A1 corrected the confirmed mismatch between the running 432 MHz DPLL and M/N calculated for 540 MHz; live hardware frame count improved from 47.98655 to 59.983603 Hz (+25%). This is not a fix for 22/42 game FPS. The ALL-IN-ONE stages an isolated 0.8.7 functional patch rebuild and explicit option 16 (option 17 rollback), requiring the existing official 0.8.7/0.4.6 Metal installation. No diagnostic experiments or new power changes are included. Original first install unchanged. Isolated binary and installer boot validation, sleep/wake and broader modes remain pending. See docs/EDP-60HZ-FIX.md and upstream issue #274.
+
 ## v0.5.8 — official WhateverXe 0.8.7 / Graphics 0.4.6 (December 1, 2026)
 
 Windows preparation stages both SHA-256-pinned official upstream packages. After successful internal Metal boot, select option 14 in the macOS advanced menu to install the pair together, with verified local backups and option 15 rollback. The original first-install path remains unchanged; no new experimental driver patches or power policies are enabled.

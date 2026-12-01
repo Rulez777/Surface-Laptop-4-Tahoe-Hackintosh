@@ -8,6 +8,7 @@ EFI-output/
 !packages/SL4-WEX-0.8.3-EDP-KeepSoftSleep.zip
 !packages/SL4-Graphics-Performance-0.1.7-beta.zip
 !packages/SL4-TGL-Input-SleepWake-v2-beta.zip
+!packages/SL4-WhateverXe-0.8.7-eDP60-beta.zip
 *.log
 .DS_Store
 __pycache__/

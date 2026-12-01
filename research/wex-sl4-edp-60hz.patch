@@ -1,0 +1,107 @@
+diff --git a/WhateverXe/kern_xe.cpp b/WhateverXe/kern_xe.cpp
+index f3988c2..d6f6d46 100644
+--- a/WhateverXe/kern_xe.cpp
++++ b/WhateverXe/kern_xe.cpp
+@@ -3284,6 +3284,15 @@ TGLProgramRecord tglProgramFirst[2][tglProgramCapacity] {};
+ TGLProgramRecord tglProgramLast[2][tglProgramCapacity] {};
+ uint32_t tglProgramCounts[2] {}, tglProgramSequence {};
+ 
++static bool sl4MN432Ready;
++// Integer arithmetic for this verified RGB888 two-lane panel mode.
++// Symbol rate is 432 MHz, payload is 8 bits/symbol/lane.
++static constexpr uint32_t sl4MN432LinkM=(272750000ULL*0x80000+216000000ULL)/432000000ULL;
++static constexpr uint32_t sl4MN432DataM=(272750000ULL*24*0x800000+3456000000ULL)/6912000000ULL;
++static_assert(sl4MN432LinkM==0x50D09 && sl4MN432DataM==0x7938E4,"SL4 432 MHz M/N");
++static_assert(272750000ULL*24<432000000ULL*8*2,"SL4 stream fits trained link");
++
++
+ void tglProgramRecord(void *access, unsigned long reg, uint32_t value, uint32_t fast, void *caller) {
+ 	if (!tglProgramEnabled || !tglProgramLock) return;
+ 	uint32_t group = 0;
+@@ -14087,6 +14096,18 @@ bool XE::processKextFull(KernelPatcher &patcher, size_t index, mach_vm_address_t
+      const auto fn=patcher.solveSymbol<mach_vm_address_t>(index,names[i],address,size);
+      auxKnown&=fn==address+offsets[i] && !memcmp(reinterpret_cast<const void *>(address+offsets[i]),entries[i],16);
+     }
++    patcher.clearError();
++
++    // Qualify both native path-cache loads as well as the wrapper route.
++    // The correction must not be used on another donor layout.
++    static constexpr uint8_t mnDataSite[]={0x41,0x8D,0xB4,0x24,0x30,0x00,0x06,0x00,0x41,0x8B,0x96,0x68,0x01,0x00,0x00};
++    static constexpr uint8_t mnLinkSite[]={0x41,0x8D,0xB4,0x24,0x40,0x00,0x06,0x00,0x41,0x8B,0x96,0x60,0x01,0x00,0x00};
++    const bool sl4MNKnown=xeProfile.identity==0x9A498086 && !xeProfile.overridden() &&
++       XELP::kernelOS(version)==XELP::OS::Tahoe && checkKernelArgument("-wex-sl4-mn432") &&
++       size>=0x48F97 &&
++       patcher.solveSymbol<mach_vm_address_t>(index,"__ZN31AppleIntelFramebufferController10enablePipeEP21AppleIntelFramebufferP21AppleIntelDisplayPathPK29IODetailedTimingInformationV2",address,size)==address+0x48BB6 &&
++       !memcmp(reinterpret_cast<void *>(address+0x48F22),mnDataSite,sizeof(mnDataSite)) &&
++       !memcmp(reinterpret_cast<void *>(address+0x48F60),mnLinkSite,sizeof(mnLinkSite));
+     patcher.clearError();
+ 				KernelPatcher::RouteRequest observations[] {
+ 					{"__ZN14AppleIntelPort12linkTrainingEP18AGDCDPPortConfig_t", wrapTGLPortTraining, orgTGLPortTraining},
+@@ -14099,6 +14120,9 @@ bool XE::processKextFull(KernelPatcher &patcher, size_t index, mach_vm_address_t
+ 				};
+ 				const bool routed = patcher.routeMultiple(index, observations, arrsize(observations), address, size);
+ 				IORegistryEntry::getRegistryRoot()->setProperty("TGLWEGRoutePathObservations", routed);
++    sl4MN432Ready=sl4MNKnown && routed && orgTGLEnablePipe && orgTGLRegisterRead;
++    IORegistryEntry::getRegistryRoot()->setProperty("WEXSL4MN432Ready",sl4MN432Ready);
++
+ 				patcher.clearError();
+     if(auxKnown && routed && orgTGLReadAUX && orgTGLWriteAUX){
+      KernelPatcher::RouteRequest route(names[2],wrapTGLI2CAUX,orgTGLI2CAUX);
+@@ -21073,6 +21097,57 @@ IOMemoryDescriptor *XE::wrapTGLAperture(void *fb, int aperture) {
+ 
+ void XE::wrapTGLEnablePipe(void *controller, void *fb, void *path, const void *timing) {
+ 	auto caller = __builtin_return_address(0);
++    // F03.A1: correct the cached pair before native enablePipe programs M/N.
++    // Keep the existing, successfully trained physical link and its PLL.
++    // No direct MMIO writes, AUX traffic, link retraining or forced modeset.
++    if(sl4MN432Ready && controller && fb && path && timing &&
++       controller==callbackXE->tglObservationController) {
++        using Display13FBMemory::field;
++        auto self=callbackXE;
++        auto access=field<void *>(controller,0xC40);
++        auto port=field<void *>(path,0x3648);
++        auto p=static_cast<uint8_t *>(path);
++        uint32_t receipt[16]={1,1,field<uint32_t>(path,0x3640),field<uint32_t>(path,0x12C),
++           field<uint32_t>(path,0x160),field<uint32_t>(path,0x164),
++           field<uint32_t>(path,0x168),field<uint32_t>(path,0x16C)};
++        if(field<void *>(fb,0x1D0)==controller && access && port && self->tglPanelDepthPort(port)==0 &&
++           field<uint32_t>(path,0x3640)==0 && field<uint32_t>(path,0x12C)==0x8A000102 &&
++           field<uint32_t>(path,0x138)==0x0A5F09BF && field<uint32_t>(path,0x144)==0x06AF067F &&
++           field<uint64_t>(timing,0x28)==272750000ULL && field<uint16_t>(timing,0x88)==1 &&
++           (field<uint16_t>(timing,0x8A)&2) && field<uint32_t>(access,0x60)>=0x164294) {
++            receipt[1]=2;
++            if(receipt[4]==0x40A6D && receipt[5]==0x80000 &&
++               receipt[6]==0x7E60FA4F && receipt[7]==0x800000) {
++                // Native modeset owns display power at this boundary. Do
++                // not acquire new power or sample a disabled display well.
++                auto read=FunctionCast(wrapTGLRegisterRead,self->orgTGLRegisterRead);
++                const auto wells=read(access,0x45404);
++                receipt[8]=wells;
++                if(wells!=UINT32_MAX && (wells&3)==3) {
++                    receipt[9]=read(access,0x51004);
++                    receipt[10]=read(access,0x164280);
++                    receipt[11]=read(access,0x46010);
++                    receipt[12]=read(access,0x164284);
++                    receipt[13]=read(access,0x164288);
++                    receipt[14]=read(access,0x70008);
++                    receipt[15]=read(access,0x64000);
++                    receipt[1]=3;
++                    if((receipt[9]>>29)==2 && receipt[10]!=UINT32_MAX && !(receipt[10]&0x403) &&
++                       (receipt[11]&0xCC000000U)==0xCC000000U && receipt[11]!=UINT32_MAX &&
++                       receipt[12]==0x1C2 && receipt[13]==0x84 &&
++                       receipt[14]!=UINT32_MAX && !(receipt[14]&0x80000000U) &&
++                       receipt[15]!=UINT32_MAX && (receipt[15]&0x80000000U)) {
++                        *reinterpret_cast<uint32_t *>(p+0x160)=sl4MN432LinkM;
++                        *reinterpret_cast<uint32_t *>(p+0x168)=(receipt[6]&0xFF000000U)|sl4MN432DataM;
++                        receipt[1]=4;
++                    }
++                }
++            } else if(receipt[4]==sl4MN432LinkM && receipt[5]==0x80000 &&
++                      receipt[6]==0x7E7938E4 && receipt[7]==0x800000) receipt[1]=5;
++        }
++        IORegistryEntry::getRegistryRoot()->setProperty("WEXSL4MN432Result",receipt,sizeof(receipt));
++        SYSLOG("igfx","SL4 F03.A1 native M/N state %u",receipt[1]);
++    }
+ 	tglObserveTiming(fb, path, timing, 1, 0);
+ 	tglObservePath(nullptr, path, 5, false, 0, 0, caller);
+ 	tglObserveScanout(fb, nullptr, 3, false, 0);

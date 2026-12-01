@@ -26,6 +26,10 @@ If Tahoe is already installed, open **QuickStart-Advanced.cmd** and select **2 �
 
 Open **QuickStart-Advanced.cmd** and select **3 — Advanced / Experiments** to choose a different Apple Recovery version or board identity. Hardware profiles are selected from detected devices where available; unknown configurations are not silently treated as the SL4 i7 profile. Keep a separate recovery copy when experimenting.
 
+## December 1 milestone: measured 48 → 60 Hz internal display fix (beta)
+
+The F03.A1 development driver restored the physical pipe-counter cadence from 47.99 to 59.98 Hz. This is a display timing correction, not a fix for the intermittent 22/42 game FPS. ALL-IN-ONE includes an isolated optional rebuild for the official 0.8.7/0.4.6 pair (menu **16**; rollback **17**). See [measurement, installation and limitations](docs/EDP-60HZ-FIX.md) and [upstream report #274](https://github.com/b00t0x/WhateverXe/issues/274). The isolated distribution build still needs hardware validation.
+
 ## December 1 graphics update (beta)
 
 After a successful internal Metal boot on the validated i7-1185G7 / 9A49 rev 1 / Tahoe 26.7.1 profile, run `QuickStart-Mac.command --menu` and choose **14** to install the official WhateverXe 0.8.7 and Graphics 0.4.6 together. The Windows wizard stages both pinned upstream packages. See [validation and rollback](docs/WHATEVERXE-087.md). The first-install fallback remains unchanged. Do not mix the legacy power profiles with 0.4.6.

@@ -34,6 +34,8 @@ RELEASE_SHA="dd793ab5ce18079ae75484daae8a37766ccd466b181f40df79df74bdf34f30dd"
 RCS_URL="https://raw.githubusercontent.com/Rulez777/Surface-Laptop-4-Tahoe-Hackintosh/graphics-fixes-v017/packages/SL4-Graphics-Performance-0.1.7-beta.zip"
 RCS_SHA="bdbb6aad67ebcfc2185281c5ea8dca267cdd6e3c2aad3371bd701e3b5417880d"
 RCS_FILENAME="SL4-Graphics-Performance-0.1.7-beta.zip"
+EDP60_FILENAME="SL4-WhateverXe-0.8.7-eDP60-beta.zip"
+EDP60_SHA="0cc7d2599bd7ec70cf2c0d3f3a7d20dc509dfa5f674bfc3c5649e4d4a89d5ed0"
 WEX087_FILENAME="WhateverXe-0.8.7-RELEASE.zip"
 WEX087_SHA="0d4de812b16fd5cce661383a40db1c064d31fcd612858a04536bd29d9d3773b9"
 GRAPHICS046_FILENAME="WhateverXe-Graphics-0.4.6.pkg"
@@ -232,6 +234,10 @@ def prepare(args):
         shutil.copy2(wex087,data/WEX087_FILENAME)
         shutil.copy2(graphics046,data/GRAPHICS046_FILENAME)
         shutil.copy2(ROOT/"scripts/install_wex087.py",data/"install_wex087.py")
+        edp60=ROOT/"packages"/EDP60_FILENAME
+        require(edp60.is_file() and sha(edp60)==EDP60_SHA,"eDP60 archive mismatch")
+        shutil.copy2(edp60,data/EDP60_FILENAME)
+        shutil.copy2(ROOT/"scripts/install_edp60_macos.py",data/"install_edp60_macos.py")
         shutil.copy2(apomac,data/APOMAC_FILENAME)
         shutil.copy2(dolby,data/DOLBY_FILENAME)
         shutil.copy2(ROOT/"scripts/install_dolby_macos.py",data/"install_dolby_macos.py")
@@ -287,6 +293,8 @@ def prepare(args):
             "sam_keyboard_trackpad_wake_physically_verified":False,
             "wex086_power_sha256":WEX086_SHA,
             "wex087_sha256":WEX087_SHA,
+            "edp60_sha256":EDP60_SHA,
+            "edp60_default":False,
             "graphics046_sha256":GRAPHICS046_SHA,
             "wex086_power_default":False,
             "rcs_trial_enabled_by_default":False,
@@ -343,6 +351,10 @@ def repair_only(args):
         shutil.copy2(wex087,out/WEX087_FILENAME)
         shutil.copy2(graphics046,out/GRAPHICS046_FILENAME)
         shutil.copy2(ROOT/"scripts/install_wex087.py",out/"install_wex087.py")
+        edp60=ROOT/"packages"/EDP60_FILENAME
+        require(edp60.is_file() and sha(edp60)==EDP60_SHA,"eDP60 archive mismatch")
+        shutil.copy2(edp60,out/EDP60_FILENAME)
+        shutil.copy2(ROOT/"scripts/install_edp60_macos.py",out/"install_edp60_macos.py")
         shutil.copy2(apomac,out/APOMAC_FILENAME)
         shutil.copy2(dolby,out/DOLBY_FILENAME)
         files=("QuickStart-Mac.command","enable_xe_macos.py","find_internal_esp.py",
@@ -370,6 +382,8 @@ def repair_only(args):
                   "sam_keyboard_trackpad_wake_physically_verified":False,
                   "wex086_power_sha256":WEX086_SHA,
             "wex087_sha256":WEX087_SHA,
+            "edp60_sha256":EDP60_SHA,
+            "edp60_default":False,
             "graphics046_sha256":GRAPHICS046_SHA,
             "wex086_power_default":False,
             "rcs_trial_enabled_by_default":False,
