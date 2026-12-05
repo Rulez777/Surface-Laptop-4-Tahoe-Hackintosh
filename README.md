@@ -26,6 +26,10 @@ If Tahoe is already installed, open **QuickStart-Advanced.cmd** and select **2 �
 
 Open **QuickStart-Advanced.cmd** and select **3 — Advanced / Experiments** to choose a different Apple Recovery version or board identity. Hardware profiles are selected from detected devices where available; unknown configurations are not silently treated as the SL4 i7 profile. Keep a separate recovery copy when experimenting.
 
+## December 5 media power gating (experimental beta)
+
+Development A/B reproduced 43–44 → 46–47 FPS and lower package power (18.90 → 17.42 W). The isolated official 0.8.7/0.4.6 add-on is opt-in (menu **18**, rollback **19**) and not yet boot-tested. See [measurements, source and limitations](docs/MEDIA-PG.md). Default installation unchanged.
+
 ## December 1 milestone: measured 48 → 60 Hz internal display fix (beta)
 
 The F03.A1 development driver restored the physical pipe-counter cadence from 47.99 to 59.98 Hz. This is a display timing correction, not a fix for the intermittent 22/42 game FPS. ALL-IN-ONE includes an isolated optional rebuild for the official 0.8.7/0.4.6 pair (menu **16**; rollback **17**). See [measurement, installation and limitations](docs/EDP-60HZ-FIX.md) and [upstream report #274](https://github.com/b00t0x/WhateverXe/issues/274). The isolated distribution build still needs hardware validation.

@@ -36,6 +36,8 @@ RCS_SHA="bdbb6aad67ebcfc2185281c5ea8dca267cdd6e3c2aad3371bd701e3b5417880d"
 RCS_FILENAME="SL4-Graphics-Performance-0.1.7-beta.zip"
 EDP60_FILENAME="SL4-WhateverXe-0.8.7-eDP60-beta.zip"
 EDP60_SHA="0cc7d2599bd7ec70cf2c0d3f3a7d20dc509dfa5f674bfc3c5649e4d4a89d5ed0"
+MEDIA_PG_FILENAME="SL4-WhateverXe-0.8.7-MediaPG-beta.zip"
+MEDIA_PG_SHA="bfec551f384ae7f408619490340d2ae5c144f2adc9d1d0f5a2a4cdd56884ab77"
 WEX087_FILENAME="WhateverXe-0.8.7-RELEASE.zip"
 WEX087_SHA="0d4de812b16fd5cce661383a40db1c064d31fcd612858a04536bd29d9d3773b9"
 GRAPHICS046_FILENAME="WhateverXe-Graphics-0.4.6.pkg"
@@ -234,8 +236,12 @@ def prepare(args):
         shutil.copy2(wex087,data/WEX087_FILENAME)
         shutil.copy2(graphics046,data/GRAPHICS046_FILENAME)
         shutil.copy2(ROOT/"scripts/install_wex087.py",data/"install_wex087.py")
+        media_pg=ROOT/"packages"/MEDIA_PG_FILENAME
+        require(media_pg.is_file() and sha(media_pg)==MEDIA_PG_SHA,"MediaPG archive mismatch")
         edp60=ROOT/"packages"/EDP60_FILENAME
         require(edp60.is_file() and sha(edp60)==EDP60_SHA,"eDP60 archive mismatch")
+        shutil.copy2(media_pg,data/MEDIA_PG_FILENAME)
+        shutil.copy2(ROOT/"scripts/install_media_pg_macos.py",data/"install_media_pg_macos.py")
         shutil.copy2(edp60,data/EDP60_FILENAME)
         shutil.copy2(ROOT/"scripts/install_edp60_macos.py",data/"install_edp60_macos.py")
         shutil.copy2(apomac,data/APOMAC_FILENAME)
@@ -293,6 +299,8 @@ def prepare(args):
             "sam_keyboard_trackpad_wake_physically_verified":False,
             "wex086_power_sha256":WEX086_SHA,
             "wex087_sha256":WEX087_SHA,
+            "media_pg_sha256":MEDIA_PG_SHA,
+            "media_pg_default":False,
             "edp60_sha256":EDP60_SHA,
             "edp60_default":False,
             "graphics046_sha256":GRAPHICS046_SHA,
@@ -351,8 +359,12 @@ def repair_only(args):
         shutil.copy2(wex087,out/WEX087_FILENAME)
         shutil.copy2(graphics046,out/GRAPHICS046_FILENAME)
         shutil.copy2(ROOT/"scripts/install_wex087.py",out/"install_wex087.py")
+        media_pg=ROOT/"packages"/MEDIA_PG_FILENAME
+        require(media_pg.is_file() and sha(media_pg)==MEDIA_PG_SHA,"MediaPG archive mismatch")
         edp60=ROOT/"packages"/EDP60_FILENAME
         require(edp60.is_file() and sha(edp60)==EDP60_SHA,"eDP60 archive mismatch")
+        shutil.copy2(media_pg,out/MEDIA_PG_FILENAME)
+        shutil.copy2(ROOT/"scripts/install_media_pg_macos.py",out/"install_media_pg_macos.py")
         shutil.copy2(edp60,out/EDP60_FILENAME)
         shutil.copy2(ROOT/"scripts/install_edp60_macos.py",out/"install_edp60_macos.py")
         shutil.copy2(apomac,out/APOMAC_FILENAME)
@@ -382,6 +394,8 @@ def repair_only(args):
                   "sam_keyboard_trackpad_wake_physically_verified":False,
                   "wex086_power_sha256":WEX086_SHA,
             "wex087_sha256":WEX087_SHA,
+            "media_pg_sha256":MEDIA_PG_SHA,
+            "media_pg_default":False,
             "edp60_sha256":EDP60_SHA,
             "edp60_default":False,
             "graphics046_sha256":GRAPHICS046_SHA,

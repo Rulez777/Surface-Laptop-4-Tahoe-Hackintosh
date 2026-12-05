@@ -1,3 +1,7 @@
+# v0.6.0 media power gating beta
+
+Adds optional MediaPG candidate (menu 18 / rollback 19), no default changes. Development A/B: 43–44 → 46–47 FPS; 18.90 → 17.42 W package power. Isolated distribution binary compiled, not boot-tested. See [scope and limitations](MEDIA-PG.md).
+
 ## v0.5.9 — eDP 60 Hz milestone (December 1, 2026)
 
 F03.A1 corrected the confirmed mismatch between the running 432 MHz DPLL and M/N calculated for 540 MHz; live hardware frame count improved from 47.98655 to 59.983603 Hz (+25%). This is not a fix for 22/42 game FPS. The ALL-IN-ONE stages an isolated 0.8.7 functional patch rebuild and explicit option 16 (option 17 rollback), requiring the existing official 0.8.7/0.4.6 Metal installation. No diagnostic experiments or new power changes are included. Original first install unchanged. Isolated binary and installer boot validation, sleep/wake and broader modes remain pending. See docs/EDP-60HZ-FIX.md and upstream issue #274.

@@ -1,0 +1,80 @@
+diff --git a/WhateverXe/kern_xe.cpp b/WhateverXe/kern_xe.cpp
+index f3988c2..fa1de6b 100644
+--- a/WhateverXe/kern_xe.cpp
++++ b/WhateverXe/kern_xe.cpp
+@@ -16121,6 +16121,49 @@ mach_vm_address_t xelpRegularForceWakeOriginal {};
+ // Memory-only receipts: calls, masked entry, returns, max native ns,
+ // >=100us, >=1ms, bypass, total native ns, >=10ms. No MMIO from readers.
+ static uint64_t xelpForceWakeIRQ[9] {};
++// SL4 media coarse power gating, opt-in and topology-qualified. No new lease,
++// timer, render power-gating policy, or RPS/voltage/power-limit change.
++static bool sl4MediaPGReady;
++static uint32_t sl4MediaPGDone;
++static IOSimpleLock *sl4MediaPGLock;
++static uint64_t sl4MediaPGFirst[16] {1};
++static bool sl4MediaPGSerialize(void *,void *,OSSerialize *serializer) {
++ if(!sl4MediaPGLock)return false;
++ uint64_t q[16];const auto irq=IOSimpleLockLockDisableInterrupt(sl4MediaPGLock);
++ memcpy(q,sl4MediaPGFirst,sizeof(q));IOSimpleLockUnlockEnableInterrupt(sl4MediaPGLock,irq);
++ auto d=OSData::withBytes(q,sizeof(q));if(!d)return false;
++ const bool ok=d->serialize(serializer);d->release();return ok;
++}
++static void sl4MediaPG(void *owner,bool enable,unsigned domains,uint64_t flags) {
++ if(!sl4MediaPGReady || !enable || !(domains&4) || owner!=tglHost.owner || !owner ||
++    !XELPForceWakeIRQ::required(flags,domains) || !__atomic_load_n(&tglHost.startupDone,__ATOMIC_ACQUIRE) ||
++    !tglMMIOUCReady || __atomic_load_n(&sl4MediaPGDone,__ATOMIC_ACQUIRE))return;
++ auto bar=tglHostBase();if(!bar)return;
++ auto rd=[&](uint32_t r){return *reinterpret_cast<volatile uint32_t *>(bar+r);};
++ auto wr=[&](uint32_t r,uint32_t v){*reinterpret_cast<volatile uint32_t *>(bar+r)=v;};
++ const auto refs=*reinterpret_cast<volatile int32_t *>(static_cast<uint8_t *>(owner)+0x1298);
++ const auto ack=rd(0x130044);
++ if(refs<=0 || ack==UINT32_MAX || !(ack&2))return;
++ const auto fuse=rd(0x9140), pg=rd(0xA210), hyst=rd(0xA0C4);
++ const uint32_t vcs=(~fuse)&5U;
++ if(fuse==UINT32_MAX || fuse!=rd(0x9140) || !vcs || pg==UINT32_MAX || hyst==UINT32_MAX)return;
++ if(__atomic_exchange_n(&sl4MediaPGDone,1U,__ATOMIC_ACQ_REL))return;
++ uint32_t mask=6U;
++ if(vcs&1)mask|=0x18U;
++ if(vcs&4)mask|=0x180U;
++ const uint32_t want=pg|mask;
++ const auto beforeActual=rd(0x1381B4);
++ if(!hyst){wr(0xA0C4,25);(void)rd(0xA0C4);}
++ if(want!=pg){wr(0xA210,want);(void)rd(0xA210);}
++ const auto after=rd(0xA210), ha=rd(0xA0C4), actual=rd(0x1381B4), legacy=rd(0xA01C);
++ uint64_t now;tglHostClock(&now);
++ uint64_t q[16] {1,1,now,fuse,vcs,mask,pg,want,after,hyst,ha,actual,legacy,rd(0x1381A8),ack,0};
++ q[15]=3U|((after!=UINT32_MAX && (after&mask)==mask && ha!=UINT32_MAX && ha==(hyst?hyst:25))?4U:0U)|
++  ((actual!=UINT32_MAX && ((actual>>11)&511U))?8U:0U);
++ (void)beforeActual;
++ const auto irq=IOSimpleLockLockDisableInterrupt(sl4MediaPGLock);
++ memcpy(sl4MediaPGFirst,q,sizeof(q));IOSimpleLockUnlockEnableInterrupt(sl4MediaPGLock,irq);
++}
+ void xelpRegularForceWakeProtected(void *owner,bool enable,unsigned domains) {
+  uint64_t flags=0;
+  if(owner)memcpy(&flags,static_cast<uint8_t *>(owner)+0x1190,sizeof(flags));
+@@ -16145,6 +16188,7 @@ void xelpRegularForceWakeProtected(void *owner,bool enable,unsigned domains) {
+   __atomic_fetch_add(&xelpForceWakeIRQ[8],ns>=10000000,__ATOMIC_RELAXED);
+  });
+  if(!prior)__atomic_fetch_add(&xelpForceWakeIRQ[1],1ULL,__ATOMIC_RELAXED);
++ sl4MediaPG(owner,enable,domains,flags);
+ }
+ bool xelpForceWakeIRQSerialize(void *,void *,OSSerialize *serializer) {
+  uint64_t q[10] {1};
+@@ -16323,6 +16367,17 @@ bool XE::installTGLCSB12(KernelPatcher &patcher,size_t index,mach_vm_address_t a
+   auto modes=OSSerializer::forTarget(nullptr,tglCSBModeSerialize);
+   if (modes) {root->setProperty("TGLCSBModeAtInit",modes);modes->release();}
+  }
++ if(ok && xeProfile.identity==0x9A498086 && xeProfile.revision==1 && !xeProfile.overridden() &&
++    XELP::kernelOS(version)==XELP::OS::Tahoe && checkKernelArgument("-disablegfxfirmware") &&
++    checkKernelArgument("-wex-sl4-media-pg")) {
++  sl4MediaPGLock=IOSimpleLockAlloc();
++  if(sl4MediaPGLock) {
++   auto first=OSSerializer::forTarget(nullptr,sl4MediaPGSerialize);
++   sl4MediaPGReady=first && root->setProperty("SL4MediaPGFirst",first);
++   OSSafeReleaseNULL(first);
++  }
++  root->setProperty("SL4MediaPGReady",sl4MediaPGReady);
++ }
+  tglCSB12Enabled=ok;patcher.clearError();return ok;
+ }
+ 

@@ -173,6 +173,7 @@ function Assert-Stage([string]$folder) {
                       'SL4DATA\SL4-Graphics-Performance-0.1.7-beta.zip',
                       'SL4DATA\SL4-WhateverXe-0.8.6-Heap-Power-beta.zip',
                       'SL4DATA\install_wex086_power.py',
+                      'SL4DATA\install_media_pg_macos.py','SL4DATA\SL4-WhateverXe-0.8.7-MediaPG-beta.zip',
                       'SL4DATA\install_edp60_macos.py','SL4DATA\SL4-WhateverXe-0.8.7-eDP60-beta.zip',
                       'SL4DATA\install_wex087.py','SL4DATA\WhateverXe-0.8.7-RELEASE.zip','SL4DATA\WhateverXe-Graphics-0.4.6.pkg',
                       'SL4DATA\SL4-Dolby-APOMac-Profiles-20261123.zip',
@@ -190,6 +191,7 @@ function Assert-Stage([string]$folder) {
                              @('SL4DATA\SL4-Graphics-Performance-0.1.7-beta.zip',$manifest.rcs_stability_sha256),
                              @('SL4DATA\SL4-WhateverXe-0.8.6-Heap-Power-beta.zip',$manifest.wex086_power_sha256),
                              @('SL4DATA\WhateverXe-0.8.7-RELEASE.zip',$manifest.wex087_sha256),
+                             @('SL4DATA\SL4-WhateverXe-0.8.7-MediaPG-beta.zip',$manifest.media_pg_sha256),
                              @('SL4DATA\SL4-WhateverXe-0.8.7-eDP60-beta.zip',$manifest.edp60_sha256),
                              @('SL4DATA\WhateverXe-Graphics-0.4.6.pkg',$manifest.graphics046_sha256),
                              @('SL4DATA\SL4-Dolby-APOMac-Profiles-20261123.zip',$manifest.speaker_correction_sha256),
@@ -266,6 +268,8 @@ function Write-USB([string]$folder,[int]$number) {
       -not (Test-Path -LiteralPath (Join-Path $dataLetter 'SL4-Graphics-Performance-0.1.7-beta.zip')) -or
       -not (Test-Path -LiteralPath (Join-Path $dataLetter 'SL4-WhateverXe-0.8.6-Heap-Power-beta.zip')) -or
       -not (Test-Path -LiteralPath (Join-Path $dataLetter 'install_wex086_power.py')) -or
+      -not (Test-Path -LiteralPath (Join-Path $dataLetter 'install_media_pg_macos.py')) -or
+      -not (Test-Path -LiteralPath (Join-Path $dataLetter 'SL4-WhateverXe-0.8.7-MediaPG-beta.zip')) -or
       -not (Test-Path -LiteralPath (Join-Path $dataLetter 'install_edp60_macos.py')) -or
       -not (Test-Path -LiteralPath (Join-Path $dataLetter 'SL4-WhateverXe-0.8.7-eDP60-beta.zip')) -or
       -not (Test-Path -LiteralPath (Join-Path $dataLetter 'install_wex087.py')) -or
